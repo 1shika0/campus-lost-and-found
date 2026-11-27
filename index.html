@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost & Found</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Campus Lost & Found</h1>
+        <p>Helping students reunite with their belongings.</p>
+    </header>
+
+    <main>
+        <h2>Welcome to Campus Lost & Found</h2>
+        <p>Lost something on campus? Found something that belongs to someone else?</p>
+        <p>Let's help it find its way home.</p>
+
+        
+<button id="reportButton">Report an Item</button>
+
+<section id="reportSection" hidden>
+    <h2>Report a Lost or Found Item</h2>
+
+    <form id="reportForm">
+        <label for="itemType">Report Type</label>
+        <select id="itemType" required>
+            <option value="">Select type</option>
+            <option value="Lost">Lost Item</option>
+            <option value="Found">Found Item</option>
+        </select>
+
+        <label for="itemName">Item Name</label>
+        <input type="text" id="itemName"
+               placeholder="e.g. Black wallet" required>
+
+        <label for="itemCategory">Category</label>
+        <select id="itemCategory" required>
+            <option value="">Select category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="ID Card">ID Card</option>
+            <option value="Books">Books</option>
+            <option value="Bags">Bags</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="itemLocation">Location</label>
+        <input type="text" id="itemLocation"
+               placeholder="Where was it lost or found?" required>
+
+        <label for="itemDate">Date</label>
+        <input type="date" id="itemDate" required>
+
+<label for="itemContact">Contact Information</label>
+<input
+    type="text"
+    id="itemContact"
+    placeholder="College email or contact details"
+    required
+>
+        <label for="itemDescription">Description</label>
+        <textarea id="itemDescription"
+                  placeholder="Describe the item..." required></textarea>
+
+        <button type="submit">Submit Report</button>
+    </form>
+
+    <p id="formMessage"></p>
+</section>
+
+
+<section id="itemsSection">
+    <h2>Recent Reports</h2>
+
+    <div class="search-filters">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by item name or description..."
+        >
+
+        <select id="typeFilter">
+            <option value="All">All Types</option>
+            <option value="Lost">Lost Items</option>
+            <option value="Found">Found Items</option>
+        </select>
+
+        <select id="categoryFilter">
+            <option value="All">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="ID Card">ID Card</option>
+            <option value="Books">Books</option>
+            <option value="Bags">Bags</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+        </select>
+    </div>
+
+    <div id="itemsList"></div>
+</section>
+    </main>
+
+    <footer>
+        <p>Campus Lost & Found | Made for our college community</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

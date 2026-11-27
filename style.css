@@ -1,0 +1,327 @@
+
+/* Basic page setup */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f8f5e9;
+    color: #243b2b;
+}
+
+/* Website heading */
+header {
+    background-color: #245c43;
+    color: white;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 38px;
+}
+
+header p {
+    font-size: 17px;
+    margin-top: 12px;
+}
+
+/* Main content */
+main {
+    max-width: 850px;
+    margin: 50px auto;
+    padding: 35px 25px;
+    text-align: center;
+    background-color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+main h2 {
+    color: #245c43;
+    font-size: 28px;
+}
+
+main p {
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* Report button */
+button {
+    background-color: #245c43;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    margin-top: 20px;
+    font-size: 16px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #173e2d;
+}
+
+/* Footer */
+footer {
+    background-color: #e8e2cf;
+    color: #354b3b;
+    text-align: center;
+    padding: 18px;
+    margin-top: 50px;
+}
+
+/* Mobile screen support */
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 28px;
+    }
+
+    main {
+        margin: 25px 15px;
+        padding: 25px 18px;
+    }
+}
+
+/* Report form */
+#reportSection {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 25px;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+#reportSection label {
+    display: block;
+    text-align: left;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+#reportSection input,
+#reportSection select,
+#reportSection textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #c9d6cb;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+#reportSection textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+#reportSection button {
+    width: 100%;
+}
+
+#formMessage {
+    text-align: center;
+    font-weight: bold;
+}
+
+.item-card {
+    border: 1px solid #dce5dc;
+    border-left: 5px solid #245c43;
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 15px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.item-card h3 {
+    color: #245c43;
+    margin-top: 0;
+}
+
+.item-card p {
+    margin: 7px 0;
+}
+
+/* Search and filter section */
+.search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.search-filters input,
+.search-filters select {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid #c9d6cb;
+    border-radius: 7px;
+    font-size: 14px;
+    background-color: #ffffff;
+}
+
+#itemsSection {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 25px;
+}
+#itemsSection > h2 {
+    color: #245c43;
+}
+
+@media (max-width: 600px) {
+    .search-filters {
+        flex-direction: column;
+    }
+
+    .search-filters input,
+    .search-filters select {
+        width: 100%;
+    }
+}
+
+/* Improve item report cards */
+.item-card {
+    background-color: #ffffff;
+    border: 1px solid #d5e3d5;
+    border-left: 5px solid #386641;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 18px 0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.item-card h3 {
+    color: #386641;
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.item-card p {
+    color: #444444;
+    line-height: 1.6;
+    margin: 7px 0;
+}
+
+.item-card button {
+    margin-top: 10px;
+    margin-right: 8px;
+}
+/* Button improvements */
+button {
+    background-color: #386641;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button:hover {
+    background-color: #254b2b;
+}
+
+button:focus-visible {
+    outline: 3px solid #dda15e;
+    outline-offset: 3px;
+}
+
+/* Improve the welcome section */
+main > h2:first-child {
+    color: #386641;
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+main > p {
+    color: #555555;
+    line-height: 1.7;
+}
+
+/* Improve section headings */
+section h2 {
+    color: #386641;
+    margin-bottom: 18px;
+}
+/* Improved Mobile Responsiveness */
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 30px 12px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    header p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    main {
+        margin: 20px 10px;
+        padding: 22px 15px;
+    }
+
+    main h2 {
+        font-size: 23px;
+    }
+
+    #reportSection {
+        margin: 20px 10px;
+        padding: 18px 14px;
+    }
+
+    #itemsSection {
+        margin: 20px 10px;
+        padding: 18px 12px;
+    }
+
+    .search-filters {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .search-filters input,
+    .search-filters select {
+        width: 100%;
+        min-width: 0;
+        font-size: 16px;
+    }
+
+    .item-card {
+        padding: 14px;
+    }
+
+    .item-card button {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    button {
+        max-width: 100%;
+    }
+
+    footer {
+        padding: 15px 10px;
+        margin-top: 25px;
+        font-size: 14px;
+    }
+
+    #reportSection input,
+    #reportSection select,
+    #reportSection textarea {
+        font-size: 16px;
+    }
+}
