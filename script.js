@@ -210,16 +210,103 @@ status.textContent =
 detailsButton.textContent = "View Details";
 
 detailsButton.addEventListener("click", function () {
-    alert(
-        "Item Name: " + item.name +
-        "\nType: " + item.type +
-        "\nCategory: " + item.category +
-        "\nLocation: " + item.location +
-        "\nDate: " + item.date +
-        "\nDescription: " + item.description +
-        "\nContact: " + item.contact +
-        "\nStatus: " + item.status
-    );
+
+    const overlay = document.createElement("div");
+
+    overlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 15px;
+        box-sizing: border-box;
+    `;
+
+    const modal = document.createElement("div");
+
+    modal.style.cssText = `
+        background: #F5F1E8;
+        color: #333;
+        width: 100%;
+        max-width: 450px;
+        max-height: 85vh;
+        overflow-y: auto;
+        padding: 25px;
+        border-radius: 15px;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    `;
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Item Details";
+    heading.style.color = "#2E7D32";
+
+    const details = document.createElement("div");
+
+    const fields = [
+        ["Item Name", item.name],
+        ["Type", item.type],
+        ["Category", item.category],
+        ["Location", item.location],
+        ["Date", item.date],
+        ["Description", item.description],
+        ["Contact", item.contact],
+        ["Status", item.status]
+    ];
+
+    fields.forEach(function (field) {
+
+        const row = document.createElement("p");
+
+        const label = document.createElement("strong");
+        label.textContent = field[0] + ": ";
+
+        const value = document.createElement("span");
+        value.textContent = field[1] || "Not provided";
+
+        row.appendChild(label);
+        row.appendChild(value);
+
+        details.appendChild(row);
+    });
+
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "Close";
+
+    closeButton.style.cssText = `
+        background: #2E7D32;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 15px;
+    `;
+
+    closeButton.addEventListener("click", function () {
+        overlay.remove();
+    });
+
+    overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+            overlay.remove();
+        }
+    });
+
+    modal.appendChild(heading);
+    modal.appendChild(details);
+    modal.appendChild(closeButton);
+
+    overlay.appendChild(modal);
+
+    document.body.appendChild(overlay);
+
 });
 
 card.appendChild(detailsButton);
@@ -233,8 +320,9 @@ card.appendChild(detailsButton);
              db.collection("reports").doc(item.id).update({
     status: "Returned"
 }).catch(function (error) {
+    alert("Could not update the report. Please try again.")
     console.error("Error updating report:", error);
-    alert("Could not update the report. Please try again.");
+    ;
 });
             });
 
