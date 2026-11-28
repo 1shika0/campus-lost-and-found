@@ -4,6 +4,21 @@
 // ========================================
 
 
+// FIREBASE CONNECTION
+
+    const firebaseConfig = {
+    apiKey: "AIzaSyCoFYTIZnVhyK76b5ipzsXiZzhTf1evWAI",
+    authDomain: "campus-lost-and-found-649d4.firebaseapp.com",
+    projectId: "campus-lost-and-found-649d4",
+    storageBucket: "campus-lost-and-found-649d4.firebasestorage.app",
+    messagingSenderId: "927874841032",
+    appId: "1:927874841032:web:9a8090beb5b1b03a03a8fd"
+  };
+
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
 // 1. CONNECT HTML ELEMENTS
 
 const reportButton = document.getElementById("reportButton");
@@ -17,44 +32,11 @@ const typeFilter = document.getElementById("typeFilter");
 const categoryFilter = document.getElementById("categoryFilter");
 
 
-// 2. LOAD SAVED REPORTS
+// 2. LOAD REPORTS FROM FIRESTORE
 
 let reports = [];
 
-try {
-    const savedReports = JSON.parse(
-        localStorage.getItem("campusReports") || "[]"
-    );
-
-    if (Array.isArray(savedReports)) {
-        reports = savedReports;
-    }
-} catch (error) {
-    console.error("Could not load saved reports:", error);
-    reports = [];
-}
-
-
-// Give older reports an ID and a default status.
-// This preserves existing saved reports.
-
-reports.forEach(function (item) {
-    if (!item.id) {
-        item.id = Date.now() + Math.random();
-    }
-
-    if (!item.status) {
-        item.status = "Active";
-    }
-
-    if (!item.contact) {
-        item.contact = "";
-    }
-});
-
-
-// Save reports to browser storage
-
+// Keep a local backup in the browser
 function saveReports() {
     localStorage.setItem(
         "campusReports",
@@ -62,9 +44,58 @@ function saveReports() {
     );
 }
 
+// RESTORE OLD REPORTS TO FIREBASE ONCE
 
-// Save any added IDs or default values
-saveReports();
+const oldReportsToRestore = JSON.parse(
+    localStorage.getItem("campusReports") || "[]"
+);
+
+db.collection("reports").get().then(function (snapshot) {
+
+    if (snapshot.empty && oldReportsToRestore.length > 0) {
+
+        const batch = db.batch();
+
+        oldReportsToRestore.forEach(function (item) {
+
+            const reportRef = db.collection("reports").doc(
+                String(item.id)
+            );
+
+            const reportData = {
+                ...item,
+                status: "Active"
+            };
+
+            batch.set(reportRef, reportData);
+        });
+
+        return batch.commit();
+    }
+
+}).catch(function (error) {
+    console.error("Report recovery error:", error);
+});
+
+// Listen for live updates from Firebase
+db.collection("reports").onSnapshot(
+    function (snapshot) {
+
+        reports = snapshot.docs.map(function (doc) {
+            return {
+                ...doc.data(),
+                id: doc.id
+            };
+        });
+
+        saveReports();
+        displayReports();
+
+    },
+    function (error) {
+        console.error("Firebase loading error:", error);
+    }
+);
 
 
 // 3. OPEN AND CLOSE THE REPORT FORM
@@ -98,11 +129,11 @@ function displayReports() {
         const name = (item.name || "").toLowerCase();
         const description = (item.description || "").toLowerCase();
         const location = (item.location || "").toLowerCase();
-
         const matchesSearch =
-            name.includes(searchText) ||
-            description.includes(searchText) ||
-            location.includes(searchText);
+    name.includes(searchText) ||
+    description.includes(searchText) ||
+    location.includes(searchText);
+    
 
         const matchesType =
             selectedType === "All" ||
@@ -174,22 +205,7 @@ status.textContent =
         );
 
         // Add a return button to active reports
-        if (item.status !== "Returned") {
-            const returnButton = document.createElement("button");
-
-            returnButton.textContent = "Mark as Returned";
-
-            returnButton.addEventListener("click", function () {
-                // Update the selected report
-                item.status = "Returned";
-
-                // Save the updated status
-                saveReports();
-
-                // Refresh the displayed cards
-                displayReports();
-            });
-const detailsButton = document.createElement("button");
+        const detailsButton = document.createElement("button");
 
 detailsButton.textContent = "View Details";
 
@@ -207,6 +223,21 @@ detailsButton.addEventListener("click", function () {
 });
 
 card.appendChild(detailsButton);
+        if (item.status !== "Returned") {
+            const returnButton = document.createElement("button");
+
+            returnButton.textContent = "Mark as Returned";
+
+            returnButton.addEventListener("click", function () {
+                // Update the selected report
+             db.collection("reports").doc(item.id).update({
+    status: "Returned"
+}).catch(function (error) {
+    console.error("Error updating report:", error);
+    alert("Could not update the report. Please try again.");
+});
+            });
+
             card.appendChild(returnButton);
         }
 
@@ -219,31 +250,20 @@ card.appendChild(detailsButton);
 // 5. SUBMIT A NEW REPORT
 
 reportForm.addEventListener("submit", function (event) {
-    // Prevent the browser from reloading the page
     event.preventDefault();
 
-    // Collect form information
     const newReport = {
-        id: Date.now() + Math.random(),
-
+        id: Date.now().toString(),
         type: document.getElementById("itemType").value,
-
         name: document.getElementById("itemName").value.trim(),
-
         category: document.getElementById("itemCategory").value,
-
         location: document.getElementById("itemLocation").value.trim(),
-
         date: document.getElementById("itemDate").value,
-
         contact: document.getElementById("itemContact").value.trim(),
-
         description: document.getElementById("itemDescription").value.trim(),
-
         status: "Active"
     };
 
-    // Check that required information is present
     if (
         !newReport.type ||
         !newReport.name ||
@@ -257,29 +277,22 @@ reportForm.addEventListener("submit", function (event) {
         return;
     }
 
-    // Add the new report to the beginning of the list
-    reports.unshift(newReport);
+    db.collection("reports").add(newReport)
+        .then(function () {
+            searchInput.value = "";
+            typeFilter.value = "All";
+            categoryFilter.value = "All";
 
-    // Save reports
-    saveReports();
+            reportForm.reset();
+            formMessage.textContent = "Report submitted successfully!";
 
-    // Clear search and filters so the new report is visible
-    searchInput.value = "";
-    typeFilter.value = "All";
-    categoryFilter.value = "All";
-
-    // Display the updated report list
-    displayReports();
-
-    // Reset the form
-    reportForm.reset();
-
-    // Show success message
-    formMessage.textContent = "Report submitted successfully!";
-
-    // Close the form
-    reportSection.hidden = true;
-    reportButton.textContent = "Report an Item";
+            reportSection.hidden = true;
+            reportButton.textContent = "Report an Item";
+        })
+        .catch(function (error) {
+            console.error("Error submitting report:", error);
+            formMessage.textContent = "Could not submit report. Please try again.";
+        });
 });
 
 
