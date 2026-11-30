@@ -325,3 +325,66 @@ section h2 {
         font-size: 16px;
     }
 }
+/* LOGIN AND REGISTRATION */
+
+#auth-container {
+    max-width: 420px;
+    margin: 50px auto;
+    padding: 30px;
+    background: #fffdf5;
+    border: 1px solid #d8dfc8;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+#auth-container h2 {
+    color: #355e3b;
+    text-align: center;
+}
+
+#auth-container p {
+    text-align: center;
+}
+
+#auth-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#auth-container input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #c8d2bd;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+#auth-container button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #47764b;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+#auth-container button:hover {
+    background: #355e3b;
+}
+
+#auth-container #forgot-password,
+#auth-container #show-register,
+#auth-container #show-login {
+    background: transparent;
+    color: #355e3b;
+    text-decoration: underline;
+}
+
+#auth-container #login-message,
+#auth-container #register-message {
+    color: #a33;
+    font-size: 14px;
+}

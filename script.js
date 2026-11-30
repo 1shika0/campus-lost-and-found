@@ -18,6 +18,7 @@
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const auth = firebase.auth();
 
 // 1. CONNECT HTML ELEMENTS
 
@@ -44,58 +45,70 @@ function saveReports() {
     );
 }
 
-// RESTORE OLD REPORTS TO FIREBASE ONCE
+// LOAD REPORTS ONLY AFTER VERIFIED LOGIN
 
-const oldReportsToRestore = JSON.parse(
-    localStorage.getItem("campusReports") || "[]"
-);
+let reportsListenerStarted = false;
 
-db.collection("reports").get().then(function (snapshot) {
+function startReportsListener() {
 
-    if (snapshot.empty && oldReportsToRestore.length > 0) {
-
-        const batch = db.batch();
-
-        oldReportsToRestore.forEach(function (item) {
-
-            const reportRef = db.collection("reports").doc(
-                String(item.id)
-            );
-
-            const reportData = {
-                ...item,
-                status: "Active"
-            };
-
-            batch.set(reportRef, reportData);
-        });
-
-        return batch.commit();
+    if (reportsListenerStarted) {
+        return;
     }
 
-}).catch(function (error) {
-    console.error("Report recovery error:", error);
-});
+    reportsListenerStarted = true;
 
-// Listen for live updates from Firebase
-db.collection("reports").onSnapshot(
-    function (snapshot) {
+    // RESTORE OLD REPORTS TO FIREBASE ONCE
+    const oldReportsToRestore = JSON.parse(
+        localStorage.getItem("campusReports") || "[]"
+    );
 
-        reports = snapshot.docs.map(function (doc) {
-            return {
-                ...doc.data(),
-                id: doc.id
-            };
-        });
+    db.collection("reports").get().then(function (snapshot) {
 
-        saveReports();
-        displayReports();
+        if (snapshot.empty && oldReportsToRestore.length > 0) {
 
-    },
-    function (error) {
-        console.error("Firebase loading error:", error);
-    }
-);
+            const batch = db.batch();
+
+            oldReportsToRestore.forEach(function (item) {
+
+                const reportRef = db.collection("reports").doc(
+                    String(item.id)
+                );
+
+                const reportData = {
+                    ...item,
+                    status: "Active"
+                };
+
+                batch.set(reportRef, reportData);
+            });
+
+            return batch.commit();
+        }
+
+    }).catch(function (error) {
+        console.error("Report recovery error:", error);
+    });
+
+    // Listen for live updates from Firebase
+    db.collection("reports").onSnapshot(
+        function (snapshot) {
+
+            reports = snapshot.docs.map(function (doc) {
+                return {
+                    ...doc.data(),
+                    id: doc.id
+                };
+            });
+
+            saveReports();
+            displayReports();
+
+        },
+        function (error) {
+            console.error("Firebase loading error:", error);
+        }
+    );
+}
 
 
 // 3. OPEN AND CLOSE THE REPORT FORM
@@ -393,6 +406,161 @@ typeFilter.addEventListener("change", displayReports);
 categoryFilter.addEventListener("change", displayReports);
 
 
-// 7. DISPLAY SAVED REPORTS WHEN THE PAGE OPENS
+// ========================================
+// FIREBASE AUTHENTICATION
+// ========================================
 
-displayReports();
+const authContainer = document.getElementById("auth-container");
+const loginSection = document.getElementById("login-section");
+const registerSection = document.getElementById("register-section");
+
+let registrationInProgress = false;
+let appStarted = false;
+
+// Show or hide the main website
+function setWebsiteVisibility(isVisible) {
+    document.querySelectorAll("header, main, footer").forEach(function (element) {
+        element.style.display = isVisible ? "" : "none";
+    });
+
+    authContainer.style.display = isVisible ? "none" : "block";
+}
+
+// Switch between login and registration
+document.getElementById("show-register").addEventListener("click", function () {
+    loginSection.style.display = "none";
+    registerSection.style.display = "block";
+});
+
+document.getElementById("show-login").addEventListener("click", function () {
+    registerSection.style.display = "none";
+    loginSection.style.display = "block";
+});
+
+// Registration
+document.getElementById("register-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const name = document.getElementById("register-name").value.trim();
+    const email = document.getElementById("register-email").value.trim();
+    const password = document.getElementById("register-password").value;
+    const course = document.getElementById("register-course").value.trim();
+    const branch = document.getElementById("register-branch").value.trim();
+    const message = document.getElementById("register-message");
+
+    try {
+        registrationInProgress = true;
+
+        const result = await auth.createUserWithEmailAndPassword(email, password);
+
+        await result.user.updateProfile({
+            displayName: name
+        });
+
+        await db.collection("users").doc(result.user.uid).set({
+            fullName: name,
+            email: email,
+            course: course,
+            branch: branch
+        });
+
+        await result.user.sendEmailVerification();
+
+        message.textContent = "Registration successful! Please verify your email, then log in.";
+
+        await auth.signOut();
+
+        registrationInProgress = false;
+
+        document.getElementById("register-form").reset();
+        registerSection.style.display = "none";
+        loginSection.style.display = "block";
+
+    } catch (error) {
+        registrationInProgress = false;
+        message.textContent = error.message;
+    }
+});
+
+// Login
+document.getElementById("login-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+    const message = document.getElementById("login-message");
+
+    try {
+        const result = await auth.signInWithEmailAndPassword(email, password);
+
+        if (!result.user.emailVerified) {
+            message.textContent = "Please verify your email before logging in.";
+            await auth.signOut();
+            return;
+        }
+
+        message.textContent = "Login successful!";
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+});
+
+// Forgot password
+document.getElementById("forgot-password").addEventListener("click", async function () {
+    const email = document.getElementById("login-email").value.trim();
+    const message = document.getElementById("login-message");
+
+    if (!email) {
+        message.textContent = "Please enter your email address first.";
+        return;
+    }
+
+    try {
+        await auth.sendPasswordResetEmail(email);
+        message.textContent = "Password reset email sent. Please check your inbox.";
+    } catch (error) {
+        message.textContent = error.message;
+    }
+});
+
+// Logout button
+const logoutButton = document.createElement("button");
+logoutButton.textContent = "Logout";
+logoutButton.id = "logout-button";
+logoutButton.style.display = "none";
+
+document.querySelector("header").appendChild(logoutButton);
+
+logoutButton.addEventListener("click", async function () {
+    await auth.signOut();
+});
+
+// Check login status
+auth.onAuthStateChanged(function (user) {
+
+    if (registrationInProgress) {
+        setWebsiteVisibility(false);
+        return;
+    }
+
+    if (user && user.emailVerified) {
+
+        setWebsiteVisibility(true);
+        logoutButton.style.display = "inline-block";
+
+        if (!appStarted) {
+            appStarted = true;
+            startReportsListener();
+        }
+
+    } else {
+
+        setWebsiteVisibility(false);
+        logoutButton.style.display = "none";
+
+        if (user && !user.emailVerified) {
+            auth.signOut();
+        }
+    }
+});
