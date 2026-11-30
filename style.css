@@ -394,3 +394,37 @@ body:not(.user-logged-in) main,
 body:not(.user-logged-in) footer {
     display: none;
 }
+/* Loading screen */
+#loading-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #F5F5DC;
+    color: #2E7D32;
+    z-index: 9999;
+    text-align: center;
+}
+
+#loading-screen h2 {
+    margin-bottom: 10px;
+}
+
+#loading-screen p {
+    color: #555;
+}
+
+/* Hide other content until Firebase checks the session */
+body:not(.auth-ready) #auth-container,
+body:not(.auth-ready) header,
+body:not(.auth-ready) main,
+body:not(.auth-ready) footer {
+    display: none;
+}
+
+/* Hide loading screen after session check */
+body.auth-ready #loading-screen {
+    display: none;
+}

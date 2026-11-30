@@ -537,12 +537,12 @@ document.querySelector("header").appendChild(logoutButton);
 logoutButton.addEventListener("click", async function () {
     await auth.signOut();
 });
-
 // Check login status
 auth.onAuthStateChanged(function (user) {
 
     if (registrationInProgress) {
         setWebsiteVisibility(false);
+        document.body.classList.add("auth-ready");
         return;
     }
 
@@ -550,6 +550,7 @@ auth.onAuthStateChanged(function (user) {
 
         setWebsiteVisibility(true);
         logoutButton.style.display = "inline-block";
+        document.body.classList.add("auth-ready");
 
         if (!appStarted) {
             appStarted = true;
@@ -560,6 +561,7 @@ auth.onAuthStateChanged(function (user) {
 
         setWebsiteVisibility(false);
         logoutButton.style.display = "none";
+        document.body.classList.add("auth-ready");
 
         if (user && !user.emailVerified) {
             auth.signOut();
