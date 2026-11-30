@@ -419,6 +419,8 @@ let appStarted = false;
 
 // Show or hide the main website
 function setWebsiteVisibility(isVisible) {
+    document.body.classList.toggle("user-logged-in", isVisible);
+
     document.querySelectorAll("header, main, footer").forEach(function (element) {
         element.style.display = isVisible ? "" : "none";
     });

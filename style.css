@@ -388,3 +388,9 @@ section h2 {
     color: #a33;
     font-size: 14px;
 }
+/* Keep the website hidden until login is successful */
+body:not(.user-logged-in) header,
+body:not(.user-logged-in) main,
+body:not(.user-logged-in) footer {
+    display: none;
+}
